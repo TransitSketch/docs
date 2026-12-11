@@ -1,0 +1,35 @@
+/* Landing-page tokens: cream #F6F5F0, navy #0D0A45, wine #6D0D4A, teal #48D5C4, muted #4A4E66. */
+:root {
+	--sl-font: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Light: cream surface, navy text, wine accent. */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #eadbe3;
+	--sl-color-accent: #6d0d4a;
+	--sl-color-accent-high: #4a0833;
+	--sl-color-white: #0d0a45;
+	--sl-color-gray-1: #0d0a45;
+	--sl-color-gray-2: #2b2d57;
+	--sl-color-gray-3: #4a4e66;
+	--sl-color-gray-4: #6b6f86;
+	--sl-color-gray-5: #d6d4cc;
+	--sl-color-gray-6: #ebe9e1;
+	--sl-color-gray-7: #f6f5f0;
+	--sl-color-black: #fbfaf7;
+	--sl-color-bg-nav: #f6f5f0;
+	--sl-color-bg-sidebar: #f6f5f0;
+}
+
+/* Dark keeps Starlight's defaults, with a teal accent (wine is too dark on dark). */
+:root:not([data-theme='light']) {
+	--sl-color-accent-low: #0b3b3a;
+	--sl-color-accent: #1f9e92;
+	--sl-color-accent-high: #48d5c4;
+}
+
+.version-note {
+	margin-top: 0.25rem;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-3);
+}

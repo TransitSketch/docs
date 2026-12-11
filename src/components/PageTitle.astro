@@ -1,0 +1,7 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+const { appVersion } = Astro.locals.starlightRoute.entry.data;
+---
+
+<Default {...Astro.props}><slot /></Default>
+{appVersion && <p class="version-note">Describes TransitSketch {appVersion}</p>}
