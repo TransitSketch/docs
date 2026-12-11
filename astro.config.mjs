@@ -3,6 +3,9 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightLinksValidator from 'starlight-links-validator';
+import { unified } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 // Served at https://transitsketch.github.io/docs/ for now. To move to
 // docs.transitsketch.city: set `site` to it, remove `base`, add public/CNAME,
@@ -10,6 +13,11 @@ import starlightLinksValidator from 'starlight-links-validator';
 export default defineConfig({
 	site: 'https://transitsketch.github.io',
 	base: '/docs',
+	// Maths in pages, $inline$ and $$display$$, rendered with KaTeX (the
+	// methodology page). Astro's default Markdown processor, Sätteri, parses
+	// maths but doesn't render it, so pages go through unified with
+	// remark-math and rehype-katex instead. KaTeX's CSS is in customCss.
+	markdown: { processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }) },
 	integrations: [
 		starlight({
 			title: 'TransitSketch',
@@ -21,7 +29,7 @@ export default defineConfig({
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/docs/apple-touch-icon.png' } },
 			],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/TransitSketch/docs' }],
-			customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
+			customCss: ['katex/dist/katex.min.css', './src/styles/fonts.css', './src/styles/theme.css'],
 			components: { PageTitle: './src/components/PageTitle.astro' },
 			plugins: [
 				starlightLlmsTxt({
