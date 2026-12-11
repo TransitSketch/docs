@@ -1,9 +1,58 @@
 ---
 title: Known limitations
-description: what the beta does not do yet.
+description: What the beta does not do yet.
 appVersion: "0.1"
 ---
 
-:::note[Coming soon]
-This page is a stub. It will cover: what the beta does not do yet.
-:::
+This is a first draft of what the beta does not do yet. It describes
+TransitSketch 0.1.
+
+## Networks and sketching
+
+- **No GTFS export in the app yet.** You can start a Network from a GTFS feed,
+  but cannot write one back out.
+- **Stops stay inside the study area.** You cannot place a stop outside it, and
+  the study area is locked once the project has a Network.
+- **Only buses, trams and trolleybuses follow roads.** Other modes draw as
+  straight lines between stops. Without a built road network, everything does.
+- **Waypoints are held in your browser until the next stop.** Reload the page
+  mid-drawing and the waypoints since the last stop are lost.
+- **Time period names and boundaries cannot be edited.** In a Network's
+  settings you can change a period's travel-time factor, and the week, but not
+  the service days or the periods themselves. The factor applies to buses and
+  trolleybuses only.
+- **Imported feeds are read for routes, stops and departures only.** Fares,
+  transfers, pathways, flex service and other GTFS extras are ignored, as is
+  `frequencies.txt`.
+
+## Geographies and land uses
+
+- **Census data covers Canada and the US.** Elsewhere, use population
+  hexagons or upload your own file.
+- **Population hexagons give total population only**, with no breakdowns by
+  income or age, and census data cannot be added to them.
+- **Census data cannot be spread onto your own areas.** Uploaded areas get
+  census data only by matching a census ID.
+- **US census data uses the latest five-year survey only**, with no choice of
+  year and no warning for unreliable estimates.
+- **Jobs from a census source exist for the US only.** In Canada, upload a
+  Geography with jobs.
+- **Land use values cannot be edited in the app.** To change a value, change
+  your file and upload it again.
+
+## Measurements and Results
+
+- **Measurements are fixed once made.** To change one, duplicate it.
+- **One travel-time build runs at a time.** Others queue. A large study area
+  can take several minutes.
+- **A Result compares Measurements from the same Geography only**, and a
+  count against a travel time shows no change.
+
+## Hosted beta
+
+- **A Session ends after a period of inactivity.** See [Hosted beta](../hosted-beta/).
+- **The steps for getting access are still to be completed.**
+
+## Report something that is missing
+
+To be completed.
