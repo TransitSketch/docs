@@ -1,0 +1,215 @@
+---
+title: Measurements and Results
+description: Setting up a Measurement, reading the results map and the equity measures, saving a Result and downloading.
+appVersion: "0.1"
+---
+
+import Clip from '../../components/Clip.astro';
+
+A **Measurement** is access from one Geography to one Land use, on one Network
+in one time window, with one method and cutoff. For example: "Jobs within 30
+minutes, from census areas, on the Baseline Network, Weekday AM Peak".
+
+A **Result** is a named, saved view of one Measurement, or of two compared as a
+Baseline and a Comparison.
+
+Measuring is two steps: make Measurements, then view them as a Result.
+
+## Set up a Measurement
+
+You need a Network with routes, a study area with its road network built, and a
+Geography. When something is missing, the **Measure** step on the dashboard
+says "Needs" and links to it. When you have all three, **New measurement** is
+available.
+
+1. On the dashboard, choose **New measurement**. The **Measurements** page has
+   the form on the left and every Measurement on the right.
+2. Choose the **Network**.
+3. Choose the **Service day** and **Time period**. Access is averaged over the
+   whole period, so a shorter one usually says more than a long one.
+4. Under **From**, choose the Geography where trips start.
+5. Under **To**, choose the Land use that is counted at the far end.
+6. Under **How**, choose how to measure (see below), then the travel settings.
+7. Optionally, give it a **Name**. Left blank, it is named by what it measures.
+8. Choose **Save**.
+
+"Saved *name*. It computes on its own." TransitSketch builds the travel times,
+then computes access. Nothing else to start.
+
+<Clip name="set-up-measurement" caption="Setting up a Measurement: Network, service day and period, From, To, method and cutoff, then Save." />
+
+:::caution[Screenshot: the Measurements page with the New measurement form filled in and a list of Measurements on the right]
+:::
+
+### Choose how to measure
+
+Under **Measured as**, pick one of three methods. The [Methodology](../methodology/)
+page gives the exact definitions.
+
+- **Cumulative opportunities**: how many opportunities can be reached **within**
+  a number of minutes. Enter one or more cutoffs, separated by commas, to make
+  one measure for each.
+- **Travel time to Nth closest**: how many minutes it takes to reach the
+  *N*th nearest opportunity. Enter *N*, such as 1 or 3.
+- **Weighted by travel time (decay)**: nearer opportunities count more. Choose
+  a **Decay function** (Exponential, Linear, Inverse power, Logistic (S-curve)
+  or Stepped) and the **Half weight at (minutes)**, the time at which an
+  opportunity counts half as much. A preview curve shows the shape.
+
+The first two give counts and minutes, which cannot be compared with each
+other in a Result.
+
+### Travel settings
+
+- **Longest trip** (default 90 minutes) limits the whole trip. Longer trips
+  count as unreachable, and no cutoff can go past it.
+- **Longest walk** (default 20 minutes) limits getting to and from stops.
+- Under **Advanced**, **Transit modes**, **Walking speed**, **Cycling speed**,
+  **Bike traffic stress**, **Most rides** (default 4) and **Percentile** (default
+  50, the median of travel times across the window).
+
+The defaults are set for the project in **Settings**.
+
+### What a Measurement does and does not allow
+
+- **It is fixed once made.** To try a different cutoff or a changed setting,
+  choose **Duplicate** on an existing Measurement, which fills the form, change
+  it, then **Save**.
+- **Identical Measurements are refused.** If the inputs match a saved one, Save
+  is unavailable and a note names it. If it is archived, choose **Unarchive**.
+- **A Measurement is tied to its Network.** Editing the Network afterwards
+  marks the Measurement **Ready · out of date**; choose **Compute again**.
+  To keep the old answer, duplicate the Network first and edit the
+  duplicate.
+
+## Follow a Measurement
+
+Each Measurement shows a status, in three groups: **Working on**, **Queued**
+and **Finished**.
+
+| Status | Meaning |
+| --- | --- |
+| **Queued #n** | Waiting its turn. One build runs at a time. |
+| **Building travel times** | The slow part: routing every trip. |
+| **Computing** | Counting what the travel times reach. |
+| **Ready** | Done. |
+| **Ready · out of date** | The Network, a Geography or a Land use changed since. Choose **Compute again**. |
+| **Failed** | The message says why. Choose **Try again**. |
+| **Not computed** | No result yet. Choose **Compute again**. |
+
+A Measurement can take several minutes for a large study area. You can leave
+the page and work on something else.
+
+When one is **Ready**, choose **View** to see it, or download its access for
+each area or point as **CSV** or **Parquet**. **Archive** hides a Measurement
+and keeps its result; **Delete permanently** removes it and its result, and
+works only on an archived one.
+
+## Open the results viewer
+
+On the dashboard, under **Compare**, choose **Open compare**. The page has
+three steps down the left and the map or equity measures on the right.
+
+### What you're viewing
+
+Choose a Measurement for **Baseline** and, optionally, one for **Comparison**,
+each with its **cutoff** if it has several. Only Measurements that are ready
+are listed.
+
+The only rule for a comparison is that both Measurements start from the same
+Geography. TransitSketch lists everything else that differs, such as the
+Network, the time window, the Land use or a travel setting, so you can see
+what you are comparing. If one counts opportunities and the other measures
+travel time, there is no change between them to show, and equity measures show
+the Baseline alone.
+
+### How to show it
+
+**Show as** has two choices: **Map** and **Equity measures**.
+
+### What to show
+
+Under **Weight by population**, choose one or more Populations. They are
+optional on the map, where they add transport disadvantage, and required for
+equity measures. For **Income (for Palma and concentration index)**, choose a
+Land use that holds income.
+
+## Read the map
+
+Under **Show**, **Results** maps the access, and **Travel times** maps travel
+from or to one place.
+
+- Pick the view you want from the list. With a Comparison, **Change as**
+  chooses **Difference** or **% difference**, and **Of** switches between
+  **Baseline**, **Comparison** and the change.
+- A Population in the last list shades the map by that Population rather than
+  by the areas themselves.
+- Areas with no data are grey. The legend says what the colours mean and
+  whether higher or lower is better.
+- For **Travel times**, click an area on the map to see travel times from it,
+  and choose **To here** to see them to it instead. Right-click an area for
+  more choices. The views are **Travel times (Baseline)**, **Travel times
+  (Comparison)** and **Change in travel time, Baseline to Comparison**. Choose
+  **Back to the results** to return to access.
+
+:::caution[Screenshot: the results map for a Comparison, showing the change in access with its legend, and the controls on the left]
+:::
+
+:::caution[Screenshot: the travel times map from one chosen area, in ten-minute bands]
+:::
+
+## Read the equity measures
+
+Choose **Equity measures** under **Show as**. They answer who a Network serves,
+not only how far it reaches: access counted where people live, weighted by how
+many of each Population live there.
+
+Each section can open a map of the same thing (**Mappable**), and **Show
+table** and **Hide table** toggle the numbers.
+
+- **Average access by population**: each Population's average access.
+- **Inequality ratios**: how a Population compares with a reference Population.
+  1 is parity; above 1 favours the reference.
+- **Transport disadvantage**: the share of a Population below a minimum level
+  of access (the **rate**), and how far below it they fall on average, from 0
+  to 1 (the **severity**). You set the line, as a lowest share of access, a
+  **fixed value**, or a share of the Land use's opportunities. A Comparison is
+  held to the Baseline's line.
+- **Common indices**: Gini and Theil T, and with an income chosen, the Palma
+  ratio and the concentration index.
+
+The [Methodology](../methodology/) page says exactly how each is calculated.
+
+:::caution[Screenshot: the equity measures page showing average access by population and the transport disadvantage rate and severity]
+:::
+
+## Save a Result
+
+A view is unsaved until you save it. The title reads **Unsaved result**.
+
+1. Choose a Baseline. Saving needs one.
+2. Choose **Save**. Give the Result a **Name**; a suggestion is filled in.
+3. Choose **Save** again.
+
+A saved Result keeps its Measurements, cutoffs, Populations, equity settings
+and map view. Open it from the dashboard under **Compare**. When you change a
+saved Result, **Save changes** updates it and **Save as new** makes another.
+Leaving without saving does not ask.
+
+If a Measurement a Result uses is archived, the Result still opens, with it
+labelled Archived. If one is deleted, its slot reads "Measurement deleted"
+until you choose another. Deleting a Result never deletes its Measurements.
+
+## Download
+
+- **From a Measurement**: **CSV** or **Parquet** access for each area or point.
+- **From a Result**: in the viewer's export panel, download a chart or map as
+  **PNG**, **SVG**, **PDF** or **CSV** (the data behind it), or **Export
+  everything (.zip)**. Choose a size for the images: **Report page**, **Slide**
+  or **Web**. An optional title replaces the one that states the finding.
+- **A whole project**: **Export Project** on the dashboard.
+
+## Next
+
+- [Methodology](../methodology/)
+- [Known limitations](../known-limitations/)

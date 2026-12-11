@@ -1,0 +1,109 @@
+---
+title: Departures and service days
+description: Setting headways and departure times for each variant, service days and time periods.
+appVersion: "0.1"
+---
+
+import Clip from '../../components/Clip.astro';
+
+A route runs only when it has departures. Departures are the schedule:
+each one is a time a vehicle leaves a variant's first stop. TransitSketch
+works out every other stop time from the segment travel times.
+
+There is no frequency table behind the scenes. When you set a headway,
+TransitSketch writes the individual departures for it, and those departures
+are what you see and edit afterwards.
+
+## Service days and time periods
+
+A Network covers one Monday-to-Sunday week. Within it:
+
+- A **service day** stands for a set of weekdays that run alike. The defaults
+  are **Weekday**, **Saturday** and **Sunday**.
+- A **time period** is a window within a service day. The defaults are
+  **AM Peak** (6:00 to 9:00), **Midday** (9:00 to 15:00), **PM Peak** (15:00
+  to 19:00) and **Evening**.
+
+Measurements use a service day and a time period, so a period is also the
+window a Measurement averages over.
+
+## Edit departures
+
+1. Select a route on the map and choose its variant in the panel.
+2. Choose the **Time** tab. (It is unavailable while you are drawing.)
+3. Pick a day. The **Service by day** strip above the tabs shows each day as
+   a bar of the hours it runs, and its hover text gives each period's headway.
+   Choose a day's bar to work on it.
+
+<Clip name="edit-departures" caption="Editing departures: setting a headway, then adjusting single departure times in the hour table." />
+
+:::caution[Screenshot: the Time tab with the Service by day strip, Set a headway controls and the departure hour table]
+:::
+
+### Set a headway
+
+**Set a headway for** the variant fills a time period with evenly spaced
+departures.
+
+1. Choose a time period, such as "AM Peak · 6:00–9:00".
+2. Under **Minutes between departures**, type the number of minutes.
+3. Choose **Apply**.
+
+This overwrites every departure the variant already has in that period on
+that day. If the route has other variants, a note says only this variant
+changed, and offers **Apply** *n* **min to the other variant** to set the rest
+the same way.
+
+### Change single departures
+
+Open **Departures** to see the day's departures by hour.
+
+- Click a time to change it. Type it as H:MM or HH:MM. Add **+1d** for a time
+  after midnight that belongs to the same service day. Press **Enter** to save
+  or **Esc** to cancel.
+- Clear a time and press **Enter** to remove that departure.
+- Choose **+** in an hour to add a departure there, or type a time under **Add
+  the first departure** if the day has none.
+- Hover a time to see when that trip reaches its last stop.
+
+The departure's travel times already include its period's travel-time factor
+(see below).
+
+### Reuse another variant's departures
+
+At the bottom of the **Time** tab, under **Replace departures with a copy of…**,
+choose another variant, then **Replace…**. Confirm with **Replace departures**.
+This variant's departures become the other variant's. Choose between that
+day only and **Every service day**. You can undo it.
+
+## Change travel times
+
+Departures set when vehicles leave. How long each segment takes comes from
+the road network and the mode's speed, and you can change it two ways.
+
+- **Adjust run times…** on a route's **Route** tab reduces or increases the
+  time between stops by a percentage, for part of a variant or all of it, for
+  example for dedicated lanes. The percentage always applies to the original
+  times, so a new one replaces an earlier one. Choose **Reset to original times**
+  to remove it.
+- A **travel-time factor** for a time period slows or speeds up every
+  stop-to-stop time of buses and trolleybuses that depart in that period: 1.25
+  makes every segment a quarter longer. Dwell times are not scaled. Set it in
+  the Network's settings.
+
+## Network settings
+
+Open them with **Settings** beside the Network on the dashboard, or
+**Network settings…** in the Network Editor's breadcrumb menu.
+
+- **Week** moves all the Network's service days to another week. Routes,
+  departures and time periods stay as they are, but Measurements on the
+  Network are marked out of date.
+- **Travel-time factors by time period** lists each service day's periods with
+  a factor. Valid values run from 0.5 to 3.
+- Under **Advanced**, **agency details for GTFS export** and **Spare
+  vehicles** (a percentage added to the peak fleet estimate).
+
+## Next
+
+- [Geographies and land uses](../geographies-and-land-uses/)

@@ -1,0 +1,189 @@
+---
+title: Sketching in the Network Editor
+description: Drawing routes, variants, stops and waypoints, aligning to roads, and undoing.
+appVersion: "0.1"
+---
+
+import Clip from '../../components/Clip.astro';
+
+The Network Editor is where you draw one Network and give it service. Open it
+with **Sketch** beside a Network on the dashboard. The breadcrumb reads
+"Sketching: *Network name*".
+
+The map fills the page. The tool rail is on the left and the panel for the
+selected route is on the right.
+
+:::caution[Screenshot: the Network Editor with the tool rail (New route, New variant, Undo, Redo, Layers) labelled and one route selected]
+:::
+
+## Words used here
+
+- A **route** is what riders see as one line, such as "Route 7".
+- A **variant** is one version of a route's path and stops, such as each
+  direction or a branch. Each route has at least one.
+- A **stop** is a place where the vehicle stops.
+- A **waypoint** is a bend in the line that is not a stop. It shapes the path
+  without adding a stop.
+- A **segment** is the line between two consecutive stops.
+
+## Draw a route
+
+1. In the tool rail, choose **New route**, or press **D**.
+2. In the **New route** dialog, fill in:
+   - **Route number**: letters are fine, such as 5A or Blue.
+   - **Name**.
+   - **Mode**: Bus, Tram, Subway and so on.
+   - **Variant name**: tells this route's variants apart, such as by direction.
+   - **Colour**.
+3. Choose **Create & Start Sketching**.
+4. Click the map to draw the line, as described below.
+5. Finish the line.
+
+The banner at the top of the map reads "Drawing *route* · *variant*" while you
+draw. The hints along the bottom of the map change with what you are doing.
+
+<Clip name="draw-route" caption="Drawing a route: the first click, waypoints, a Shift+click stop, then finishing." />
+
+### Waypoints and stops
+
+You draw the whole line first and decide where it stops as you go.
+
+| You do | What happens |
+| --- | --- |
+| Click | Adds a **waypoint**: a bend in the line. A click never uses a stop that is already there, so a bend near an existing stop does not become a stop by accident. |
+| **Shift**+click | Adds a **stop**. Within about 15 pixels of an existing stop, it uses that stop instead of making a new one. |
+| First click of a drawing | Always places a **stop**, because a line has to start at one. |
+
+Waypoints you place are held until the next stop. Between them the preview
+line is straight. When you add a stop, TransitSketch draws the segment from
+the previous stop through your waypoints, following the roads if snapping is
+on.
+
+### Finish the line
+
+Press **Enter**, **Esc** or right-click, or choose **Finish** in the banner.
+
+If you have placed waypoints since the last stop, the last waypoint becomes the
+end stop. For example: click to start (a stop), click once more (a waypoint),
+then right-click. The line runs from the first stop through to a stop where you
+placed the second click. The right-click's own position adds nothing.
+
+With no waypoints waiting, finishing just ends the drawing.
+
+The whole drawing, from the first click to finishing, is one step for
+[undo](#undo-and-redo).
+
+### Snap to roads while drawing
+
+The banner has a **Snap to roads** checkbox (or press **S**). On, the next
+segments follow the road network. Turn it off to keep them straight, for a
+terminal or a road not yet in OpenStreetMap. Without a built road network,
+segments are always straight; see [Starting a project](../starting-a-project/#build-the-road-network).
+
+### Continue a route
+
+To add to the end of a line you have already drawn, hover its end until the
+"+" marker appears and click it, or right-click it and choose **Continue
+drawing from here**. The same rules apply: click for a waypoint, Shift+click
+for a stop.
+
+## Edit stops and waypoints
+
+Click a route or a stop to select it. Right-click anything for a menu of what
+you can do with it.
+
+| To | Do this |
+| --- | --- |
+| Move a stop | Drag it. Segments on both sides are redrawn. A stop dropped near a road snaps onto it. |
+| Add a waypoint to a segment | Drag from the small handle at the middle of the segment. |
+| Add a stop on a segment | Shift+drop the handle, or right-click the segment and choose **Insert stop here** (or **Insert waypoint here**). |
+| Turn a waypoint into a stop, or remove it | Click it, then **Make this a stop** or **Remove waypoint**. |
+| Rename a stop | Select it, then press **F2** or **Enter**, or right-click and choose **Rename…**. |
+| Remove a stop from a variant | Select it, then press **Del**, or choose **Remove from variant**. |
+| Zoom to a route | Right-click and choose **Zoom to route**. |
+
+:::caution[Screenshot: a segment with its midpoint handle being dragged to add a waypoint]
+:::
+
+Segments can be shared by several variants. Editing a shared segment changes
+it for every variant that uses it, and never splits it off. To give one variant
+its own path, make a [branch](#branch-a-variant).
+
+## Variants
+
+With a route selected, choose **New variant** (in the tool rail or the panel),
+or press **A**. The **New variant** dialog has three tabs:
+
+- **Draw a new variant**: name it, choose **Create & Start Sketching** and
+  draw it from scratch.
+- **Reverse a variant**: choose the **Variant to reverse** and a **New variant
+  name**, then **Create reversed variant**. It follows the same stops and path
+  in the other direction.
+- **Branch**: described next.
+
+On the Reverse and Branch tabs, tick **Copy its departures** to give the new
+variant the same departure times as the one it comes from.
+
+When a route has more than one variant, a list above the tabs switches between
+them. **Edit route**, **Delete route**, **Edit variant** and **Delete variant**
+are buttons in the panel.
+
+### Branch a variant
+
+A branch shares a variant's path up to a stop you choose, then goes its own
+way. It is how you draw a short-turn, an express or a fork.
+
+1. Choose **New variant**, then the **Branch** tab.
+2. Under **Branch from**, choose the variant, and under **Split off after**,
+   the stop where the branch leaves it.
+3. Name it, then choose **Create & Start Sketching** and draw the rest.
+
+Choose the last stop to duplicate the whole variant and then edit it, for
+example removing stops for an express. The shared part stays shared: moving a
+shared stop or bend moves it on both variants. You can also right-click a stop
+and choose **Branch a new variant from here**.
+
+## Align to roads
+
+Stops and segments you drew before the road network was ready, or with
+**Snap to roads** off, may not follow the streets. **Align to roads** fixes
+the whole Network in one step.
+
+1. In the tool rail, choose **Layers** (or press **L**).
+2. At the bottom of the flyout, under **ROAD SNAPPING**, choose **Align to
+   roads…**.
+3. Read the confirmation, then choose **Align to roads**.
+
+It moves every stop within 25 m of a road onto it, on its own side, then
+redraws every segment from its stops and waypoints along the roads. A segment
+you have set to straight stays straight. Computed travel times are updated and
+ones you set by hand are kept.
+
+You can leave the Network while it works (**Back to dashboard**), and other
+Networks can still be edited. When it finishes, you can undo it. The button is
+unavailable until the road network is built, and while you are drawing.
+
+<Clip name="align-to-roads" caption="Align to roads: the Layers flyout, the confirmation and the result on the map." />
+
+## Undo and redo
+
+Choose **Undo** and **Redo** in the tool rail, or press **Ctrl**+**Z** and
+**Ctrl**+**Shift**+**Z**. When there is something to take back, hovering the button names the
+step.
+
+- Each edit is one step. A drawing from first click to finish is one step.
+- While you are drawing, **Ctrl**+**Z** takes back the last stop.
+
+## The route panel
+
+With a route selected, the panel has three tabs:
+
+- **Summary**: the route's service hours per week and average speed, with
+  **Speed warnings** for stop-to-stop speeds that look unrealistic.
+- **Route**: the variant's stops in order. Rename or remove a stop, toggle
+  **Snap to roads** for the segment after it, or choose **Adjust run times…**
+  to speed up or slow down part of a variant by a percentage.
+- **Time**: departures. See [Departures and service days](../departures-and-service-days/).
+
+**Network Statistics** summarises the whole Network: weekly service hours and
+an estimate of the fleet size.
