@@ -1,0 +1,561 @@
+---
+title: Methodology
+description: How TransitSketch computes travel times, the three measurement methods, and the equity measures in a Result, precisely enough to describe and cite.
+appVersion: "0.1"
+---
+
+{/*
+  Maintainers: every statement here is checked against the app's code, not
+  only its developer docs. File references sit beside each method and
+  measure. They are to the TransitSketch app repository, under
+  backend/transitsketch/ unless they start with frontend/ or docs/; traccess
+  references are to that package. When the code changes,
+  update the formula and the reference together.
+*/}
+
+This page describes what TransitSketch computes, from travel times to the
+equity measures in a Result. It is meant for researchers and planners who need
+to describe or cite the method. For how to set up a Measurement and read its
+Result, see [Measurements and Results](../measurements-and-results/).
+
+A **Measurement** is access from one Geography to one Land use, on one Network
+in one time window, with one method and its cutoffs. A **Result** is a saved
+view of one Measurement, or of two compared as a Baseline and a Comparison,
+with the populations and equity measures chosen for it.
+
+Throughout this page:
+
+| Symbol | Meaning |
+|---|---|
+| $i$ | an Area or Point of the From geography |
+| $j$ | an Area or Point of the To land use's Geography |
+| $t_{ij}$ | the travel time from $i$ to $j$, in minutes |
+| $O_j$ | the opportunities at $j$: the To land use's value there |
+| $A_i$ | the access of $i$ |
+| $P_{ig}$ | the number of people of population $g$ in $i$ |
+
+Where a formula below says Area, it applies to Points the same way.
+
+## Travel times
+
+{/* core/analysis_dispatch.py::build_travel_times,
+    analysis/service.py::run_matrix_job, routing/r5.py */}
+
+TransitSketch computes travel times with
+[R5](https://github.com/conveyal/r5), through
+[r5py](https://r5py.readthedocs.io/), over two inputs:
+
+- the Network, exported as a GTFS feed, and
+- the project's road network: OpenStreetMap streets clipped to the study area.
+
+R5 builds one routing network from them and computes the travel time from
+every place in the From geography to every place in the To land use's
+Geography. A trip may walk or cycle (see
+[Getting to and from stops](#travel-time-settings)), ride transit, and
+transfer. A trip that walks or cycles the whole way, without transit, also
+counts when it is quicker.
+
+Travel times are a cache, not part of the Measurement: Measurements with the
+same Network, time window, From geography, To geography and travel-time
+settings share one set of travel times.
+
+### Areas and points
+
+{/* geoset/ingest.py (centroid=geom.centroid),
+    core/analysis_dispatch.py::_resolve_points_gdf */}
+
+Travel times are measured from and to one point for each feature:
+
+- for an **Area**, its geometric centroid, computed in longitude and latitude
+  (WGS 84) coordinates;
+- for a **Point**, the point itself.
+
+R5 links each of these to the nearest street it can use. The shapes of Areas
+are used only to draw them on the map.
+{/* Linking to the street network is R5's own behaviour (r5py defaults);
+    TransitSketch sets no snapping distance. */}
+
+:::caution[Known limitation]
+The geometric centroid of a concave Area can fall outside it, for example in
+a crescent-shaped Area. Travel times from such an Area start from that
+outside point.
+:::
+
+### Departure window
+
+{/* core/analysis_window.py::resolve_member_window,
+    core/analysis_dispatch.py::resolve_departure_window */}
+
+A Network describes one week of service, made of service days, each with its
+time periods. A Measurement's time window is one service day and, optionally,
+one time period:
+
+- **Day**: the service day chosen. If none is chosen, the Network's first
+  service day in the order they are listed.
+- **Window**: the chosen time period, from its start to its end. If no time
+  period is chosen ("whole day"), the window runs from the start of the day's
+  earliest time period to the end of its latest. If the day has no time
+  periods, it is the full 24 hours.
+
+R5 receives the window as a departure date and time (the day's date and the
+window's start) and a window length. Times past midnight fall on the next
+calendar date. The exported GTFS has service only on the Network's service-day
+dates.
+
+R5 computes a travel time for each minute of the departure window. Each
+departure's travel time includes the wait for the first vehicle.
+{/* R5's range-RAPTOR behaviour for scheduled (non-frequency) GTFS, as
+    called by r5py; TransitSketch's GTFS export writes no frequencies.txt.
+    Not set in TransitSketch code. */}
+
+### Percentile
+
+{/* core/r5_settings.py::R5Settings.to_r5py_kwargs
+    ("percentiles": [self.percentile]), analysis/service.py::_single_travel_time_column */}
+
+Of the travel times across the departure window, TransitSketch keeps one
+percentile for each pair of places. The default is the 50th percentile (the
+median). A higher percentile is a more cautious travel time: at the 75th, three
+quarters of departures in the window are at least as fast.
+
+A pair with no trip within the [longest trip](#travel-time-settings) has no
+travel time: it is unreachable.
+
+## Travel-time settings
+
+{/* core/r5_settings.py::R5Settings (dataclass defaults,
+    _LIMITS), core/defaults.py (R5_* ConfigParams, same defaults),
+    frontend/src/components/R5SettingsFields.tsx (which are under Advanced) */}
+
+Each set of travel times records every value it was built with, so a change
+of settings makes new travel times rather than changing old ones.
+
+| Setting | Default | Allowed | What it does |
+|---|---|---|---|
+| Transit modes | every mode the Network runs | at least one | The modes a trip may ride. |
+| Getting to and from stops | Walk | Walk or Bike | How people reach transit, leave it, or make the whole trip. |
+| Longest trip | 90 minutes | 10 to 240 | Trips longer than this are unreachable. |
+| Longest walk (or bike ride) | 20 minutes | 1 to 120, no more than the longest trip | The longest walk or bike ride to or from transit, or for the whole trip. |
+| Walking speed | 4.8 km/h | 1 to 8 | |
+| Cycling speed | 12 km/h | 5 to 30 | Used only with Bike. |
+| Bike traffic stress | 3 | 1 to 4 | The busiest streets a bike route may use: 1 is quiet streets only, 4 is any street. Used only with Bike. |
+| Most rides | 4 | 1 to 8 | The most transit vehicles one trip may board. |
+| Percentile | 50 | 1 to 99 | The [percentile](#percentile) of travel times kept. |
+
+**Where to change them.** Getting to and from stops, Longest trip and Longest
+walk are on the Measurement form; the rest are under **Advanced** there. The
+form starts from the project's defaults, which are under **Settings**, in the
+project section ("Change the project defaults" links there). Changing a
+project default affects new Measurements only.
+
+**Transit modes.** TransitSketch passes its modes to R5's smaller set of
+modes: trolleybus runs as bus, and monorail as rail.
+{/* core/r5_settings.py::R5_TRANSIT_MODE */}
+
+**Bike.** With Bike, the same longest-ride limit applies to cycling and to
+walking.
+{/* core/r5_settings.py::to_r5py_kwargs: max_time_walking and
+    max_time_cycling both take max_access_minutes */}
+
+**The longest trip caps cutoffs.** No cutoff or half-weight time can be longer
+than the longest trip of the travel times a Measurement reads, since R5
+returns nothing beyond it.
+{/* core/analysis_config.py::validate_access */}
+
+## What's counted
+
+{/* core/analysis_dispatch.py::_write_supply_csv,
+    core/analysis_config.py::validate_access (numeric field check),
+    db/models.py::LandUse */}
+
+A Measurement counts a **Land use** at its To end: one numeric value on each
+Area or Point of a Geography, such as "2021 population" or "Jobs". These are
+the **opportunities**, $O_j$.
+
+- A Land use with **no value**, named after its Geography (for example
+  "Grocery stores (OSM), each"), counts each Area or Point as 1.
+- On a Land use with a value, an Area or Point whose value is **missing**
+  counts as 0 opportunities.
+- A value that isn't a number stops the Measurement with an error.
+
+## Measurement methods
+
+{/* analysis/access.py::run_access (traccess 0.0.4
+    AccessComputer), core/analysis_config.py::AccessMeasurement */}
+
+Each method gives one access value $A_i$ for each Area or Point of the From
+geography, for each cutoff the Measurement lists. TransitSketch computes these
+with [traccess](https://pypi.org/project/traccess/), whose functions follow
+IPEA's R [`accessibility`](https://ipeagit.github.io/accessibility/) package.
+
+There are two families:
+
+- **Counts**: [within a travel-time cutoff](#within-a-travel-time-cutoff) and
+  [decay](#decay). Higher is better.
+- **Minutes**: [travel time to the Nth closest](#travel-time-to-the-nth-closest).
+  Lower is better.
+
+### Within a travel-time cutoff
+
+{/* analysis/access.py::run_access, method="cumulative" →
+    traccess AccessComputer.cumulative_cutoff (weight 1 where cost <= cutoff) */}
+
+Cumulative opportunities: the opportunities reachable within $T$ minutes.
+
+$$
+A_i(T) = \sum_j O_j \, \mathbf{1}\left[t_{ij} \le T\right]
+$$
+
+A trip of exactly $T$ minutes counts. Places that can't be reached add
+nothing, so an Area that can reach nothing has access 0. A Measurement can list several cutoffs,
+such as 15, 30 and 45 minutes; the form starts at 30.
+
+### Travel time to the Nth closest
+
+{/* analysis/access.py::run_access, method="travel_time" →
+    traccess AccessComputer.cost_to_closest and _get_nth
+    (destinations with supply > 0, sorted by cost, first cost where the
+    running sum of supply >= n); core/analysis_config.py::validate_access
+    (N truncated to an integer, not capped by the longest trip) */}
+
+The travel time until $N$ opportunities have been reached. Places with no
+opportunities ($O_j = 0$) are left out; the rest are taken in order of travel
+time, $t_{i(1)} \le t_{i(2)} \le \dots$, and
+
+$$
+A_i(N) = \min \left\{ t_{i(k)} \;:\; \sum_{m=1}^{k} O_{(m)} \ge N \right\}
+$$
+
+- With a Land use that counts each Area or Point as 1, this is the travel time
+  to the $N$th closest one.
+- With a Land use that has a value, it is the travel time until the running
+  total of that value reaches $N$, which can be the first place reached.
+
+$N$ is a whole number; the form starts at 1. When fewer than $N$
+opportunities can be reached within the longest trip, the value is blank: see
+[Unreachable places and missing data](#unreachable-places-and-missing-data).
+
+### Decay
+
+{/* analysis/access.py::run_access, method="decay" →
+    traccess AccessComputer.cumulative_decay with traccess.decay.<function>;
+    half-weight conversions in core/decay.py::decay_kwargs;
+    validation in core/decay.py::validate_decay_spec;
+    form defaults in frontend/src/hooks/useMeasureFields.ts */}
+
+Opportunities weighted by how long they take to reach, with a weight $f(t)$
+that falls from 1 at $t = 0$:
+
+$$
+A_i = \sum_j O_j \, f(t_{ij})
+$$
+
+Unreachable places get weight 0. Each decay shape except Stepped is set by its
+**half-weight time** $h$: the travel time at which an opportunity counts half.
+A Measurement can list several half-weight times; the form starts at 30
+minutes, with Exponential. The shapes offered:
+
+#### Exponential
+
+$$
+f(t) = e^{-\beta t}, \qquad \beta = \frac{\ln 2}{h}
+$$
+
+Weight falls quickly at first, then tapers off.
+
+#### Linear
+
+$$
+f(t) = \max\left(0,\; 1 - \frac{t}{2h}\right)
+$$
+
+Weight falls in a straight line, reaching 0 at twice the half-weight time.
+
+#### Inverse power
+
+$$
+f(t) =
+\begin{cases}
+1 & t \le 1 \\
+t^{-\beta} & t > 1
+\end{cases}
+\qquad \beta = \frac{\ln 2}{\ln h}
+$$
+
+The half-weight time must be over 1 minute.
+
+#### Logistic
+
+$$
+f(t) = \frac{1 + e^{-k h}}{1 + e^{k (t - h)}}, \qquad k = \frac{\pi}{s \sqrt{3}}
+$$
+
+where $s$ is the **spread**, in minutes (the logistic distribution's standard
+deviation; the form starts at 5). The curve's inflection point is at $h$. The
+weight there is $\tfrac{1}{2}\left(1 + e^{-k h}\right)$, which is $\tfrac{1}{2}$
+to within a fraction of a percent unless the spread is large next to $h$: with
+$h = 30$ and $s = 5$ it is 0.50001, but with $h = 10$ and $s = 10$ it is 0.58.
+
+#### Stepped
+
+Fixed weights for travel-time bands, with steps $s_1 < s_2 < \dots < s_K$ and
+weights $w_1, \dots, w_K$ between 0 and 1:
+
+$$
+f(t) =
+\begin{cases}
+1 & t < s_1 \\
+w_k & s_k \le t < s_{k+1} \\
+w_K & t \ge s_K
+\end{cases}
+$$
+
+The last weight holds up to the longest trip: set it to 0 to stop counting
+past the last step. Stepped has no half-weight time; its last step stands in
+for one in labels and must be no longer than the longest trip. The form starts
+at steps 15, 30 and 45 minutes with weights 0.75, 0.5 and 0.25.
+
+## Results
+
+{/* core/saved_results.py (Result, ResultState),
+    core/equity_results.py::equity_result (computed when viewed),
+    core/equity.py (the arithmetic) */}
+
+A Result shows one Measurement, the **Baseline**, or two, a Baseline and a
+**Comparison**. Its equity measures are computed when the Result is viewed,
+from the Measurements' stored access values and the populations' values as
+they are at that moment. Each Measurement in a Result is shown at one of its
+cutoffs.
+
+The equity measures follow the Metrolinx 2051 Regional Transportation Plan
+equity report (Klumpenhouwer and Farber, revised for Mobilizing Justice,
+2026), appendix A.
+
+### Comparing two Measurements
+
+{/* core/saved_results.py::compare_measurements and same_geography
+    (docs/adr/0002-comparison-requires-same-geography.md);
+    core/analysis_config.py::differences and incompatibility;
+    frontend/src/lib/accessResults.ts::changeValue */}
+
+Two Measurements can be compared when they are measured from the same From
+geography, so their values pair up place by place. Every other difference
+(Network, time window, To land use, method, cutoff, travel-time settings) is
+listed in the Result, not refused.
+
+On the map, the **change** for each Area or Point is
+
+$$
+\Delta A_i = A_i^{C} - A_i^{B}
+\qquad\text{or, as a percentage,}\qquad
+100 \cdot \frac{A_i^{C} - A_i^{B}}{\lvert A_i^{B} \rvert}
+$$
+
+where $B$ is the Baseline and $C$ the Comparison. The change is blank where
+either value is blank, and the percentage is blank where the Baseline is 0.
+The change is offered only when both Measurements are in the same family
+(counts or minutes). A count and a travel time can be shown side by side, but
+not subtracted, and the equity measures then show the Baseline alone.
+
+### Population weighting
+
+{/* core/equity.py::group_average, unreachable_share;
+    core/equity_results.py::_properties_frame (non-numeric → blank → weight 0) */}
+
+A **population** is a Land use with a value on the From geography that counts
+people, such as "Everyone" or "Low-income". Access is weighted by where each
+population lives. The average access of population $g$ is
+
+$$
+\bar{A}_g = \frac{\sum_i P_{ig} \, A_i}{\sum_i P_{ig}}
+$$
+
+- For **counts**, every Area or Point is included, and one that reaches
+  nothing has access 0.
+- For **travel time**, the sum runs only over Areas and Points with a travel
+  time. The share of the population that can't reach the $N$th opportunity at
+  all is shown beside it:
+
+$$
+U_g = \frac{\sum_{i \,\text{unreachable}} P_{ig}}{\sum_i P_{ig}}
+$$
+
+With a Comparison, each population's change is
+$\bar{A}_g^{C} - \bar{A}_g^{B}$, and as a percentage
+$100 \cdot (\bar{A}_g^{C} - \bar{A}_g^{B}) / \lvert \bar{A}_g^{B} \rvert$
+(blank when the Baseline average is 0).
+
+### Inequality ratios
+
+{/* core/equity.py::inequality_ratio, change_ratio;
+    core/analysis_config.py::RatioPair;
+    frontend/src/components/workspace/EquityNarrative.tsx (first pair:
+    the second population against the first) */}
+
+An inequality ratio compares a population $g$ with a **reference
+population** $r$, for each pair chosen. Turning ratios on starts with the
+second population against the first.
+
+$$
+R_{g,r} =
+\begin{cases}
+\dfrac{\bar{A}_r}{\bar{A}_g} & \text{counts} \\[2ex]
+\dfrac{\bar{A}_g}{\bar{A}_r} & \text{travel time}
+\end{cases}
+$$
+
+1 is parity. Above 1 always means the reference population is better off: for
+counts it reaches more, for travel time its trips are shorter. The ratio is
+blank when its denominator is 0.
+
+With a Comparison, the **ratio of change** shows how the change is shared:
+
+$$
+R^{\Delta}_{g,r} = \frac{\bar{A}_r^{C} - \bar{A}_r^{B}}{\bar{A}_g^{C} - \bar{A}_g^{B}}
+$$
+
+Above 1, the reference population gains more than population $g$ (for travel
+time, a gain is a shorter trip). It is blank when population $g$'s average
+doesn't change, and negative when the two change in opposite directions.
+
+### Transport disadvantage
+
+{/* core/equity.py::disadvantage_line, weighted_percentile, zone_gaps, fgt;
+    core/equity_results.py::line_value, to_layer_total;
+    core/analysis_config.py::Disadvantage (default percentile, 25);
+    frontend/src/components/workspace/EquityNarrative.tsx (line defaults) */}
+
+Transport disadvantage is measured against a **line**: a minimum level of
+access, set on the Baseline. The Comparison is held to the Baseline's line,
+so a change in the rate is a change in access, not in the line.
+
+**The line**, $L$, is one of:
+
+- **The lowest share of a population's access** (the default, 25%): the
+  population-weighted 25th percentile of the reference population's Baseline
+  access. For travel time it is the slowest share of its trips: the
+  population-weighted 75th percentile of the travel times it can make. The
+  reference population is the first population unless another is chosen.
+- **A fixed value**, in the Measurement's own unit.
+- **A share of the land use's opportunities** (counts only): that percentage
+  of the To land use's total over its whole Geography.
+
+The weighted percentile is not interpolated: it is the smallest value at which
+the reference population's cumulative share, in order of access, reaches the
+percentile. For counts, a percentile line of 0 (common in rural areas) is
+replaced by the smallest access above 0. If no line can be set, no rates or
+severities are shown.
+
+Each Area or Point $i$ has a **gap** $G_i$ between 0 and 1:
+
+$$
+G_i =
+\begin{cases}
+\min\left(1, \max\left(0, \dfrac{L - A_i}{L}\right)\right) & \text{counts} \\[2ex]
+\min\left(1, \max\left(0, \dfrac{A_i - L}{L}\right)\right) & \text{travel time} \\[2ex]
+1 & \text{unreachable}
+\end{cases}
+$$
+
+It is below the line when $G_i > 0$. For travel time the gap is capped at 1,
+so a trip twice the line or longer counts as much as no trip at all.
+
+The **rate** and **severity** of population $g$ are the
+Foster–Greer–Thorbecke measures with $\alpha = 0$ and $\alpha = 1$:
+
+$$
+\text{rate}_g = \frac{\sum_i P_{ig} \, \mathbf{1}\left[G_i > 0\right]}{\sum_i P_{ig}}
+\qquad
+\text{severity}_g = \frac{\sum_i P_{ig} \, G_i}{\sum_i P_{ig}}
+$$
+
+The rate is the share of the population below the line; severity is how far
+below it they are on average, from 0 to 1, counting those above it as 0.
+TransitSketch computes these itself, rather than with traccess, so that
+unreachable places count as fully below the line.
+
+On the map, the rate view shows the Areas below the line (or, for one
+population, its count in each), and the severity view each Area's gap.
+
+### Common indices
+
+{/* core/equity_results.py::_indices (counts: blank → 0; travel time:
+    unreachable left out; populations with no people left out);
+    traccess 0.0.4 EquityComputer.gini_index, theil_t, palma_ratio,
+    concentration_index (type "standard") */}
+
+Four indices of how unevenly access is spread among each population's
+people, computed with traccess. For counts, Areas that reach nothing count as
+0; for travel time, unreachable Areas are left out. Each Area is weighted by
+the population's count there, $p_i = P_{ig} / \sum_k P_{kg}$, and
+$\mu = \sum_i p_i A_i$ is the weighted average.
+
+**Gini index.** With Areas in order of access and $S_i$ the cumulative share
+of total access up to and including Area $i$ ($S_0 = 0$):
+
+$$
+\text{Gini} = 1 - \sum_i p_i \left(S_{i-1} + S_i\right)
+$$
+
+0 is everyone equal.
+
+**Theil T.** Over Areas with access above 0 (since $\ln 0$ is undefined),
+after $\mu$ is taken over all:
+
+$$
+T = \frac{\sum_{i: A_i > 0} p_i \, \dfrac{A_i}{\mu} \ln \dfrac{A_i}{\mu}}{\sum_{i: A_i > 0} p_i}
+$$
+
+0 is everyone equal.
+
+The next two need an **income**: a Land use on the From geography giving
+income per person. Areas with no income value are left out of them.
+
+**Palma ratio.** The weighted average access of the Areas above the
+population-weighted 90th percentile of income, over that of the Areas at or
+below the 40th percentile. Above 1, higher-income people have higher values:
+more opportunities, or for travel time, longer trips.
+
+**Concentration index.** With Areas in order of income and fractional rank
+$\rho_i = \sum_{k<i} p_k + p_i / 2$:
+
+$$
+C = \frac{2}{\mu} \sum_i p_i \left(\rho_i - \tfrac{1}{2}\right)\left(A_i - \mu\right)
+$$
+
+From −1 to 1: above 0, the values are concentrated among higher-income people
+(for counts, more opportunities; for travel time, longer trips).
+
+## Unreachable places and missing data
+
+{/* core/equity.py (module docstring, _filled, group_average, zone_gaps);
+    core/analysis_dispatch.py::_write_supply_csv (missing value → 0);
+    core/equity_results.py::_properties_frame and _indices (missing population
+    → weight 0; missing income → left out); core/analysis_results.py
+    (non-finite values sent as null) */}
+
+TransitSketch shows a value as blank where it doesn't exist, rather than as 0.
+What counts as missing depends on the measure:
+
+| Case | Treatment |
+|---|---|
+| A pair of places with no trip within the longest trip | Unreachable: not counted in counts, and not a candidate for the $N$th closest. |
+| An Area that can reach no opportunities (counts) | Access 0: no opportunities is a real count. It is included in averages as 0 and is fully below any transport disadvantage line. |
+| An Area that can't reach the $N$th opportunity (travel time) | Blank on the map and in downloads. Left out of averages, reported in the unreachable share, fully below any transport disadvantage line, and left out of the common indices. |
+| A missing value on the To land use | Counts as 0 opportunities. |
+| A missing value on a population | That Area doesn't count towards that population. |
+| A missing income value | That Area is left out of the Palma ratio and concentration index. |
+| A ratio, percentage or index with nothing to divide by | Blank, shown as "–". |
+| A change where either side is blank | Blank. |
+
+## How to cite TransitSketch
+
+{/* TODO (Willem): the citation, DOI or archive, and any paper to cite with it. */}
+
+:::note[Coming soon]
+A recommended citation will be added here.
+:::
+
+When reporting results, give the TransitSketch version, the Measurement's
+line as shown in the app (it names every travel-time setting that differs from
+the defaults), and the equity settings of the Result.
