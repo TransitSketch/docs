@@ -42,7 +42,7 @@ export default defineConfig({
 				'what-is-transitsketch',
 				{
 					label: 'Getting started',
-					items: ['getting-started', 'getting-started/sample-projects', 'getting-started/installation'],
+					items: ['hosted-beta', 'getting-started', 'getting-started/sample-projects', 'getting-started/installation'],
 				},
 				'starting-a-project',
 				'baseline-and-comparison',
@@ -51,7 +51,6 @@ export default defineConfig({
 				'geographies-and-land-uses',
 				'measurements-and-results',
 				'methodology',
-				'hosted-beta',
 				'known-limitations',
 				{ label: 'Writing for this site', collapsed: true, items: ['contributing/video-clip-test'] },
 			],
