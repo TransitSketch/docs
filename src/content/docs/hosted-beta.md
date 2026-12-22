@@ -63,7 +63,7 @@ a little longer that time. Your projects are kept.
 ## Your first Session
 
 The first time, TransitSketch has no projects. Pick one of the three ways to
-learn in [Get Started](../get-started/#three-ways-to-learn):
+learn in [Get started](../get-started/#choose-how-to-learn):
 
 - [Start from scratch](../get-started/start-from-scratch/): draw a Network
   and measure it.
@@ -141,5 +141,5 @@ logs cover the current Session only.
 
 ## Next
 
-- [Get Started](../get-started/)
+- [Get started](../get-started/)
 - [Known limitations](../known-limitations/)

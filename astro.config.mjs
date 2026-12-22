@@ -47,9 +47,9 @@ export default defineConfig({
 			],
 			sidebar: [
 				{
-					label: 'Get Started',
+					label: 'Get started',
 					items: [
-						{ slug: 'get-started', label: 'What TransitSketch is for' },
+						{ slug: 'get-started', label: 'What TransitSketch does' },
 						'get-started/start-from-scratch',
 						'get-started/build-on-existing-service',
 						'get-started/explore-a-sample-project',
@@ -68,8 +68,17 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Reference',
-					items: ['methodology', 'sample-projects', 'installation', 'known-limitations'],
+					label: 'Quick reference',
+					items: [
+						{ slug: 'quick-reference', label: 'Overview' },
+						'settings',
+						'keyboard-shortcuts',
+						'glossary',
+						'methodology',
+						'known-limitations',
+						'sample-projects',
+						'installation',
+					],
 				},
 				{ label: 'Writing for this site', collapsed: true, items: ['contributing/video-clip-test'] },
 			],
