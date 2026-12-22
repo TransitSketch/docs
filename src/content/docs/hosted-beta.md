@@ -62,10 +62,15 @@ a little longer that time. Your projects are kept.
 
 ## Your first Session
 
-The first time, TransitSketch has no projects. The quickest way to learn it is
-to import a sample project and look around: [Getting started](../getting-started/)
-takes you through it. When you are ready for your own study area, read
-[Starting a project](../starting-a-project/).
+The first time, TransitSketch has no projects. Pick one of the three ways to
+learn in [Get Started](../get-started/#three-ways-to-learn):
+
+- [Start from scratch](../get-started/start-from-scratch/): draw a Network
+  and measure it.
+- [Build on existing service](../get-started/build-on-existing-service/):
+  import an agency's GTFS, change it, and compare.
+- [Explore a sample project](../get-started/explore-a-sample-project/): look
+  around a finished project.
 
 To get back to this manual from TransitSketch, choose **Help** in the top bar.
 
@@ -136,5 +141,5 @@ logs cover the current Session only.
 
 ## Next
 
-- [Getting started](../getting-started/)
+- [Get Started](../get-started/)
 - [Known limitations](../known-limitations/)

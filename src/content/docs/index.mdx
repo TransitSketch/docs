@@ -1,18 +1,35 @@
 ---
-title: TransitSketch user manual
+title: User Manual
 description: Sketch a transit network, then measure who it serves.
 template: splash
 hero:
-  tagline: Sketch a transit network, then measure access and equity.
+  title: TransitSketch
+  tagline: User Manual
   image:
     light: ../../assets/logo.svg
     dark: ../../assets/logo-dark.svg
     alt: TransitSketch
-  actions:
-    - text: What TransitSketch is for
-      link: what-is-transitsketch/
-      icon: right-arrow
-    - text: Try a sample project
-      link: getting-started/sample-projects/
-      variant: minimal
 ---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard
+    title="Start from scratch"
+    description="Draw a Network from nothing, give it service and measure what people can reach."
+    href="get-started/start-from-scratch/"
+  />
+  <LinkCard
+    title="Build on existing service"
+    description="Import an agency's GTFS, change it, and compare the two."
+    href="get-started/build-on-existing-service/"
+  />
+  <LinkCard
+    title="Explore a sample project"
+    description="Import a finished project and look around before building your own."
+    href="get-started/explore-a-sample-project/"
+  />
+</CardGrid>
+
+New to TransitSketch? Read [what it is for](get-started/) first. Beta testers
+start with [Hosted beta](hosted-beta/).
