@@ -7,12 +7,10 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
-// Served at https://transitsketch.github.io/docs/ for now. To move to
-// docs.transitsketch.city: set `site` to it, remove `base`, add public/CNAME,
-// and change the /docs/ prefixes in src/styles/fonts.css and `head` below.
+// Served at https://docs.transitsketch.city (GitHub Pages custom domain;
+// public/CNAME). Old transitsketch.github.io/docs/ links redirect here.
 export default defineConfig({
-	site: 'https://transitsketch.github.io',
-	base: '/docs',
+	site: 'https://docs.transitsketch.city',
 	// Maths in pages, $inline$ and $$display$$, rendered with KaTeX (the
 	// methodology page). Astro's default Markdown processor, Sätteri, parses
 	// maths but doesn't render it, so pages go through unified with
@@ -25,8 +23,8 @@ export default defineConfig({
 			logo: { src: './src/assets/logo.svg', alt: 'TransitSketch' },
 			favicon: '/favicon.svg',
 			head: [
-				{ tag: 'link', attrs: { rel: 'icon', href: '/docs/favicon.ico', sizes: '32x32' } },
-				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/docs/apple-touch-icon.png' } },
+				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
 			],
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/TransitSketch/docs' }],
 			customCss: ['katex/dist/katex.min.css', './src/styles/fonts.css', './src/styles/theme.css'],
