@@ -1,5 +1,5 @@
 /* Roboto from the landing page (SIL OFL; see public/fonts/LICENSE-Roboto.txt).
    URLs include the /docs base; change them if the base changes. */
-@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 400; font-display: swap; src: url('/docs/fonts/roboto-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 500; font-display: swap; src: url('/docs/fonts/roboto-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 700; font-display: swap; src: url('/docs/fonts/roboto-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/roboto-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/roboto-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/roboto-latin-700-normal.woff2') format('woff2'); }

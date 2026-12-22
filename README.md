@@ -3,13 +3,13 @@
 The user manual for [TransitSketch](https://transitsketch.city), built with
 [Astro Starlight](https://starlight.astro.build). Pages are Markdown (MDX only
 where a page needs a component). It is served at
-https://transitsketch.github.io/docs/ and rebuilt on every push to `main`.
+https://docs.transitsketch.city and rebuilt on every push to `main`.
 
 ## Preview locally
 
 ```sh
 npm ci
-npm run dev        # live preview at http://localhost:4321/docs/
+npm run dev        # live preview at http://localhost:4321/
 npm run build      # the same build CI runs; fails on a broken internal link
 npm run preview    # serve the built site
 ```
@@ -93,14 +93,9 @@ A project from an older version is upgraded when opened, so a sample only needs 
 
 Tag this repo alongside each app release. The manual describes the latest release only.
 
-## Switching to docs.transitsketch.city
+## Domain
 
-The site is currently served under `/docs` on `transitsketch.github.io`. To move to the custom domain:
-
-1. In `astro.config.mjs`, set `site: 'https://docs.transitsketch.city'` and remove `base`.
-2. Add `public/CNAME` containing `docs.transitsketch.city`.
-3. Change the `/docs/` prefix to `/` in `src/styles/fonts.css` and in `head` in `astro.config.mjs`.
-4. At the DNS host, add a `CNAME` record `docs` pointing to `transitsketch.github.io`. In repo Settings, Pages, set the custom domain and enable Enforce HTTPS.
+`docs.transitsketch.city` is a `CNAME` to `transitsketch.github.io` at Namecheap, and the custom domain is set in repo Settings, Pages, with Enforce HTTPS. `public/CNAME` and `site` in `astro.config.mjs` name the domain. Old `transitsketch.github.io/docs/` links redirect to it.
 
 ## Licence
 
