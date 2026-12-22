@@ -1,6 +1,6 @@
 ---
 title: The Baseline and Comparison Networks
-description: What the Baseline and the Comparison are for, how to make a Network, and how to duplicate one.
+description: What the Baseline and the Comparison are for, how to make a Network, duplicate one and download it as GTFS.
 appVersion: "0.1"
 ---
 
@@ -41,23 +41,26 @@ The Network Editor opens on an empty map. The week gives each service day (a
 weekday, Saturday, Sunday) a real date for timetables and Measurements. You can
 move it later in the Network's settings.
 
-### From a feed
+### From a GTFS file
 
-Use this to start the Baseline from real service. You need a feed uploaded
-under [Transit feeds](../starting-a-project/#add-a-transit-feed-optional).
+Use this to start the Baseline from real service. You need a GTFS file in the
+project; see [Add GTFS files](../starting-a-project/#add-gtfs-files-optional).
 
-1. Choose **From GTFS feed**.
-2. Under **Transit feed**, choose an uploaded feed, or upload a new one.
+1. Choose **From a GTFS file**.
+2. Under **GTFS file**, choose one, or upload a new one. Each is listed with
+   its name and the dates it covers, so two versions of one agency's
+   timetable are easy to tell apart.
 3. Choose the services to include, and the **Week to import**: service is
-   read from that Monday-to-Sunday week of the feed.
+   read from that Monday-to-Sunday week of the file.
 4. Name the Network, then choose **Create Network**.
 
-TransitSketch reads the feed into routes, variants, stops and departures. You
+TransitSketch reads the file into routes, variants, stops and departures. You
 see none of the GTFS internals, only the routes. The import takes a moment and
 the Network Editor shows its progress.
 
-To add another feed to a Network that already has routes, open the Network
-Editor, choose the Network name in the breadcrumb, then **Add a GTFS feed…**.
+To add another GTFS file to a Network that already has routes, open the
+Network Editor, choose the Network name in the breadcrumb, then **Add a GTFS
+file…**.
 
 ### Duplicate a Network
 
@@ -66,8 +69,10 @@ Duplicate a Network to make a Comparison without touching the Baseline.
 1. In the Network Editor, choose the Network name in the breadcrumb, then
    **Duplicate this network**. Or choose **Duplicate an existing network** on
    **New Network**.
-2. Name the new Network. The suggested name adds "(copy)" to the original.
-3. Choose **Duplicate**. A large Network can take up to a minute.
+2. Under **Name**, name the new Network. The suggested name adds "(copy)" to
+   the original's, or "(copy 2)" and so on if that is taken.
+3. Choose **Duplicate**. It usually takes a second or two, and up to a minute
+   for a very large Network.
 
 The new Network has the same stops, routes, variants and departures as the
 original, and opens in the Network Editor. Editing one never changes the
@@ -81,6 +86,16 @@ Make new Measurements for the new Network.
 
 :::caution[Screenshot: the Duplicate network dialog with the suggested name filled in]
 :::
+
+## Download a Network as GTFS
+
+To use a Network in another tool, choose **Download GTFS** beside it on the
+dashboard, or in the breadcrumb menu in the Network Editor. You get a GTFS
+`.zip` named after the Network, with its routes, stops, departures and the
+shapes of its lines.
+
+A Network needs departures to download. Fares, transfers and other GTFS extras
+are not included.
 
 ## Network settings
 

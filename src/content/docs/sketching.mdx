@@ -13,7 +13,7 @@ with **Sketch** beside a Network on the dashboard. The breadcrumb reads
 The map fills the page. The tool rail is on the left and the panel for the
 selected route is on the right.
 
-:::caution[Screenshot: the Network Editor with the tool rail (New route, New variant, Undo, Redo, Layers) labelled and one route selected]
+:::caution[Screenshot: the Network Editor with the tool rail (New route, New variant, Undo, Redo, Views, Geographies) labelled and one route selected]
 :::
 
 ## Words used here
@@ -143,13 +143,33 @@ example removing stops for an express. The shared part stays shared: moving a
 shared stop or bend moves it on both variants. You can also right-click a stop
 and choose **Branch a new variant from here**.
 
+## Views and Geographies
+
+Two buttons at the bottom of the tool rail change what the map shows. Neither
+changes the Network.
+
+- **Views** (or press **V**):
+  - **Basemap**: Streets, Satellite or Hybrid.
+  - **Show stop names** (or press **N**).
+  - **Colour routes by**: **Route colour**, or **Speed**, which colours each
+    segment by its speed in a **Time period** you choose, with a legend.
+  - **Side by side where routes share a street**: on by default. Routes of
+    different colours on the same street are drawn next to each other, so
+    every colour shows.
+  - **Align to roads**, described next.
+- **Geographies** (or press **G**): switch each Geography on or off over the
+  map, and choose a land use to **Colour by**. Geographies are made on the
+  Land uses page; see [Geographies and land uses](../geographies-and-land-uses/).
+
+Your Views choices are kept in your browser.
+
 ## Align to roads
 
 Stops and segments you drew before the road network was ready, or with
 **Snap to roads** off, may not follow the streets. **Align to roads** fixes
 the whole Network in one step.
 
-1. In the tool rail, choose **Layers** (or press **L**).
+1. In the tool rail, choose **Views** (or press **V**).
 2. At the bottom of the flyout, under **ROAD SNAPPING**, choose **Align to
    roads…**.
 3. Read the confirmation, then choose **Align to roads**.
@@ -157,13 +177,23 @@ the whole Network in one step.
 It moves every stop within 25 m of a road onto it, on its own side, then
 redraws every segment from its stops and waypoints along the roads. A segment
 you have set to straight stays straight. Computed travel times are updated and
-ones you set by hand are kept.
+ones you set by hand, or that came from a GTFS file, are kept.
 
-You can leave the Network while it works (**Back to dashboard**), and other
-Networks can still be edited. When it finishes, you can undo it. The button is
-unavailable until the road network is built, and while you are drawing.
+On a large Network this takes a few minutes. A dialog shows the progress
+("Aligning to roads… 2,140 of 7,900 segments"), and the Network can't be
+edited until it finishes:
 
-<Clip name="align-to-roads" caption="Align to roads: the Layers flyout, the confirmation and the result on the map." />
+- **Cancel** stops it. Nothing has changed until the very end, so cancelling
+  leaves the Network as it was.
+- **Back to dashboard** leaves it running. "Aligning to roads…" shows in the
+  top bar on every page, and other Networks can still be edited.
+
+When it finishes, the dialog says how many stops moved and segments were
+redrawn. The whole alignment is one step for [undo](#undo-and-redo). The
+button is unavailable until the road network is built, and while you are
+drawing.
+
+<Clip name="align-to-roads" caption="Align to roads: the Views flyout, the confirmation, the progress dialog and the result on the map." />
 
 ## Undo and redo
 

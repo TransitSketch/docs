@@ -20,7 +20,8 @@ export default defineConfig({
 		starlight({
 			title: 'TransitSketch',
 			description: 'The TransitSketch user manual: sketch a transit network, then measure access and equity.',
-			logo: { src: './src/assets/logo.svg', alt: 'TransitSketch' },
+			// The dark logo swaps navy for teal; navy disappears on a dark background.
+			logo: { light: './src/assets/logo.svg', dark: './src/assets/logo-dark.svg', alt: 'TransitSketch' },
 			favicon: '/favicon.svg',
 			head: [
 				{ tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
