@@ -1,5 +1,5 @@
 ---
-title: What TransitSketch is for
+title: Get Started
 description: Sketching a transit Network, then measuring who it serves, and what TransitSketch does not do.
 appVersion: "0.1"
 ---

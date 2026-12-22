@@ -38,7 +38,7 @@ export default defineConfig({
 				starlightLinksValidator({ errorOnRelativeLinks: false }),
 			],
 			sidebar: [
-				'what-is-transitsketch',
+				'get-started',
 				{
 					label: 'Getting started',
 					items: ['hosted-beta', 'getting-started', 'getting-started/sample-projects', 'getting-started/installation'],
