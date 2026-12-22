@@ -1,0 +1,56 @@
+---
+// A large search box for the landing page. It opens Starlight's own search
+// (the header's button), so there is one search, with one index.
+---
+
+<button type="button" class="landing-search" data-landing-search>
+	<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+	<span>Search the manual</span>
+	<kbd>Ctrl K</kbd>
+</button>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-landing-search]').forEach((button) => {
+		button.addEventListener('click', () => {
+			document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+		});
+	});
+</script>
+
+<style>
+	.landing-search {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		max-width: 36rem;
+		margin: 0 auto 2rem;
+		padding: 0.875rem 1rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.5rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-lg);
+		cursor: pointer;
+		text-align: start;
+	}
+	.landing-search:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.landing-search span {
+		flex: 1;
+	}
+	.landing-search kbd {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.25rem;
+		padding: 0.125rem 0.375rem;
+	}
+	@media (max-width: 50rem) {
+		.landing-search kbd {
+			display: none;
+		}
+	}
+</style>
