@@ -12,7 +12,7 @@ assumes TransitSketch is already running. In the hosted beta, see
 ## Import a sample project
 
 1. Download a `.zip` from the [Sample projects](sample-projects/) page. Do not
-   unzip it.
+   unzip it. While you have no projects, **Home** links to that page too.
 2. In TransitSketch, choose **Home**, then **Import Project**.
 3. Under **Project file**, choose the `.zip`, then choose **Import**.
 

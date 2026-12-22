@@ -55,6 +55,11 @@ page gives the exact definitions.
   a **Decay function** (Exponential, Linear, Inverse power, Logistic (S-curve)
   or Stepped) and the **Half weight at (minutes)**, the time at which an
   opportunity counts half as much. A preview curve shows the shape.
+  - **Stepped** has no half weight. Instead, enter the travel times where the
+    weight changes under **From (minutes)**, and the weight from each of them
+    under **Weight**, between 0 and 1. For example, from 15, 30 and 45 minutes
+    with weights 0.75, 0.5 and 0.25. The Measurement is then labelled by its
+    steps.
 
 The first two give counts and minutes, which cannot be compared with each
 other in a Result.
@@ -99,6 +104,11 @@ and **Finished**.
 
 A Measurement can take several minutes for a large study area. You can leave
 the page and work on something else.
+
+If a Measurement fails because it needed more memory than TransitSketch has,
+the message says so. Try a smaller study area. In the hosted beta, use
+[Send feedback](../hosted-beta/#send-feedback) to ask for a larger
+TransitSketch.
 
 When one is **Ready**, choose **View** to see it, or download its access for
 each area or point as **CSV** or **Parquet**. **Archive** hides a Measurement

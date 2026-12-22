@@ -9,8 +9,9 @@ TransitSketch 0.1.
 
 ## Networks and sketching
 
-- **No GTFS export in the app yet.** You can start a Network from a GTFS feed,
-  but cannot write one back out.
+- **Downloaded GTFS covers the basics.** [Download GTFS](../baseline-and-comparison/#download-a-network-as-gtfs)
+  gives routes, stops, departures and shapes. Fares, transfers and other
+  extras are not included.
 - **Stops stay inside the study area.** You cannot place a stop outside it, and
   the study area is locked once the project has a Network.
 - **Only buses, trams and trolleybuses follow roads.** Other modes draw as
@@ -21,7 +22,7 @@ TransitSketch 0.1.
   settings you can change a period's travel-time factor, and the week, but not
   the service days or the periods themselves. The factor applies to buses and
   trolleybuses only.
-- **Imported feeds are read for routes, stops and departures only.** Fares,
+- **Imported GTFS files are read for routes, stops and departures only.** Fares,
   transfers, pathways, flex service and other GTFS extras are ignored, as is
   `frequencies.txt`.
 
@@ -45,6 +46,8 @@ TransitSketch 0.1.
 - **Measurements are fixed once made.** To change one, duplicate it.
 - **One travel-time build runs at a time.** Others queue. A large study area
   can take several minutes.
+- **A very large study area can run out of memory.** The Measurement fails
+  with a message that says so; see [Follow a Measurement](../measurements-and-results/#follow-a-measurement).
 - **A Result compares Measurements from the same Geography only**, and a
   count against a travel time shows no change.
 
