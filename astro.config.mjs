@@ -11,6 +11,14 @@ import rehypeKatex from 'rehype-katex';
 // public/CNAME). Old transitsketch.github.io/docs/ links redirect here.
 export default defineConfig({
 	site: 'https://docs.transitsketch.city',
+	// Old addresses still in use: the app links to /getting-started/sample-projects/
+	// until its next release.
+	redirects: {
+		'/what-is-transitsketch': '/get-started/',
+		'/getting-started': '/get-started/explore-a-sample-project/',
+		'/getting-started/sample-projects': '/sample-projects/',
+		'/getting-started/installation': '/installation/',
+	},
 	// Maths in pages, $inline$ and $$display$$, rendered with KaTeX (the
 	// methodology page). Astro's default Markdown processor, Sätteri, parses
 	// maths but doesn't render it, so pages go through unified with
@@ -38,19 +46,31 @@ export default defineConfig({
 				starlightLinksValidator({ errorOnRelativeLinks: false }),
 			],
 			sidebar: [
-				'get-started',
 				{
-					label: 'Getting started',
-					items: ['hosted-beta', 'getting-started', 'getting-started/sample-projects', 'getting-started/installation'],
+					label: 'Get Started',
+					items: [
+						{ slug: 'get-started', label: 'What TransitSketch is for' },
+						'get-started/start-from-scratch',
+						'get-started/build-on-existing-service',
+						'get-started/explore-a-sample-project',
+					],
 				},
-				'starting-a-project',
-				'baseline-and-comparison',
-				'sketching',
-				'departures-and-service-days',
-				'geographies-and-land-uses',
-				'measurements-and-results',
-				'methodology',
-				'known-limitations',
+				'hosted-beta',
+				{
+					label: 'Guides',
+					items: [
+						'starting-a-project',
+						'baseline-and-comparison',
+						'sketching',
+						'departures-and-service-days',
+						'geographies-and-land-uses',
+						'measurements-and-results',
+					],
+				},
+				{
+					label: 'Reference',
+					items: ['methodology', 'sample-projects', 'installation', 'known-limitations'],
+				},
 				{ label: 'Writing for this site', collapsed: true, items: ['contributing/video-clip-test'] },
 			],
 		}),

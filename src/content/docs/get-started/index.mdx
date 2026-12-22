@@ -1,8 +1,10 @@
 ---
 title: Get Started
-description: Sketching a transit Network, then measuring who it serves, and what TransitSketch does not do.
+description: What TransitSketch is for, what it does not do, and three ways to learn it.
 appVersion: "0.1"
 ---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
 TransitSketch is a planning tool built around GTFS. You sketch a transit
 Network on a map, give it service, then measure how much of the city people
@@ -14,7 +16,7 @@ computer (or as a hosted beta) and keeps each project in a single file.
 ## What you do with it
 
 1. **Sketch a Network.** Draw routes in the Network Editor, or start from an
-   existing GTFS feed. See [Sketching in the Network Editor](../sketching/).
+   existing GTFS file. See [Sketching in the Network Editor](../sketching/).
 2. **Give it service.** Set departures for each variant, by service day and
    time period. See [Departures and service days](../departures-and-service-days/).
 3. **Measure access.** A Measurement counts how many opportunities (jobs,
@@ -29,12 +31,11 @@ computer (or as a hosted beta) and keeps each project in a single file.
 
 ### It is not a GTFS editor
 
-GTFS is a file format that TransitSketch reads: you can start a Network from a
-feed. You never see or edit trips, stop times or calendar entries. You draw
-routes and set departures, and TransitSketch works out the rest. Writing a
-Network back out as GTFS is not yet available in the app; see [Known
-limitations](../known-limitations/). If you need to fix a single field in a
-feed, use a tool built for that.
+GTFS is a file format that TransitSketch reads and writes: you can start a
+Network from a GTFS file and download one as GTFS. You never see or edit
+trips, stop times or calendar entries. You draw routes and set departures, and
+TransitSketch works out the rest. If you need to fix a single field in a GTFS
+file, use a tool built for that.
 
 ### It is not a ridership model
 
@@ -43,8 +44,28 @@ takes. It does not forecast how many people will ride, how they will choose
 between modes, or what a Network will earn. A Network that scores well on
 access can still attract few riders.
 
-## Where to go next
+## Three ways to learn
 
-- To look around first, import a [sample project](../getting-started/sample-projects/).
-- To start your own, read [Starting a project](../starting-a-project/).
-- For how the numbers are calculated, see the [Methodology](../methodology/).
+Each takes you from an empty TransitSketch to a first answer, and links to the
+guides for the detail. In the hosted beta, read [Hosted beta](../hosted-beta/)
+first to start TransitSketch.
+
+<CardGrid>
+  <LinkCard
+    title="Start from scratch"
+    description="Draw a Network from nothing, give it service and measure what people can reach."
+    href="start-from-scratch/"
+  />
+  <LinkCard
+    title="Build on existing service"
+    description="Import an agency's GTFS, change it, and compare the two."
+    href="build-on-existing-service/"
+  />
+  <LinkCard
+    title="Explore a sample project"
+    description="Import a finished project and look around before building your own."
+    href="explore-a-sample-project/"
+  />
+</CardGrid>
+
+For how the numbers are calculated, see the [Methodology](../methodology/).
