@@ -6,7 +6,8 @@ appVersion: "0.1"
 
 The quickest way to learn TransitSketch is to open a finished project. This
 page takes you from a downloaded sample to a first look at a Network. It
-assumes TransitSketch is already running; if not, see [Installation](installation/).
+assumes TransitSketch is already running. In the hosted beta, see
+[Hosted beta](../hosted-beta/) to start it; otherwise, see [Installation](installation/).
 
 ## Import a sample project
 

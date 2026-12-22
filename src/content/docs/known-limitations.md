@@ -50,9 +50,11 @@ TransitSketch 0.1.
 
 ## Hosted beta
 
-- **A Session ends after a period of inactivity.** See [Hosted beta](../hosted-beta/).
-- **The steps for getting access are still to be completed.**
+- **A Session ends after 30 minutes of inactivity.** See [Hosted beta](../hosted-beta/#the-session-banner).
+- **Starting takes a minute or two**, and longer the first time after a new
+  version.
 
 ## Report something that is missing
 
-To be completed.
+In the hosted beta, choose **Send feedback** in the top bar and pick **Idea**.
+See [Send feedback](../hosted-beta/#send-feedback).
