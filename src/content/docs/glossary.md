@@ -90,7 +90,9 @@ TransitSketch never stores a headway on its own. See
 
 ## Land use
 One value on each area or point of a [Geography](#geography), such as
-population or jobs. A Measurement counts a land use at its [To](#to) end. See
+population or jobs. A Measurement counts a land use at its [To](#to) end. One
+with no value counts each area or point as 1; on one with a value, an area or
+point with none is left out. See
 [Geographies and land uses](../geographies-and-land-uses/).
 
 ## Measurement
@@ -168,6 +170,12 @@ A place where the vehicle stops. Compare [waypoint](#waypoint).
 The area a project covers, drawn as a polygon. Stops go inside it, and it is
 locked once the project has a Network. See
 [Draw the study area](../starting-a-project/#draw-the-study-area).
+
+## Time to reach
+A Measurement method: the minutes until the opportunities reached add up to
+*N*. With a land use that has a value, *N* is an amount of it ("time to reach
+1,000 jobs"); with one that counts each place as 1, it is the *N*th closest
+place. See [Methodology](../methodology/#time-to-reach).
 
 ## Time period
 A window within a service day, such as **AM Peak** (6:00 to 9:00). A
