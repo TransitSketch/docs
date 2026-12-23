@@ -22,8 +22,10 @@ Geography. When something is missing, the **Measure** step on the dashboard
 says "Needs" and links to it. When you have all three, **New measurement** is
 available.
 
-1. On the dashboard, choose **New measurement**. The **Measurements** page has
-   the form on the left and every Measurement on the right.
+1. On the dashboard, choose **New measurement**, or choose **Measure** in the
+   Network Editor's tool rail to start with that Network. The
+   **Measurements** page has the form on the left and every Measurement on
+   the right.
 2. Choose the **Network**.
 3. Choose the **Service day** and **Time period**. Access is averaged over the
    whole period, so a shorter one usually says more than a long one.
@@ -49,8 +51,12 @@ page gives the exact definitions.
 - **Cumulative opportunities**: how many opportunities can be reached **within**
   a number of minutes. Enter one or more cutoffs, separated by commas, to make
   one measure for each.
-- **Travel time to Nth closest**: how many minutes it takes to reach the
-  *N*th nearest opportunity. Enter *N*, such as 1 or 3.
+- **Time to reach**: how many minutes it takes to reach a number of
+  opportunities. What you enter depends on the To Land use:
+  - With a number, such as Jobs, enter **Opportunities to reach**, such as
+    1000: the Measurement reads "Jobs, time to reach 1,000".
+  - Counting each place as 1, such as grocery stores, enter **Nth closest**,
+    such as 1 or 3: the Measurement reads "3rd closest".
 - **Weighted by travel time (decay)**: nearer opportunities count more. Choose
   a **Decay function** (Exponential, Linear, Inverse power, Logistic (S-curve)
   or Stepped) and the **Half weight at (minutes)**, the time at which an
@@ -142,7 +148,8 @@ the Baseline alone.
 Under **Weight by population**, choose one or more Populations. They are
 optional on the map, where they add transport disadvantage, and required for
 equity measures. For **Income (for Palma and concentration index)**, choose a
-Land use that holds income.
+Land use that holds income. If some areas have no value for a chosen
+Population or income, a note under the list says how many are left out.
 
 ## Read the map
 
@@ -156,6 +163,11 @@ from or to one place.
   by the areas themselves.
 - Areas with no data are grey. The legend says what the colours mean and
   whether higher or lower is better.
+- **Show routes** draws the routes of the Network behind what the map shows.
+  For the change between two Networks, the Baseline's routes are navy and
+  the Comparison's are in their own colours, on top. Every route is drawn,
+  whether or not it runs in the Measurement's time period. The choice is kept
+  in your browser.
 - For **Travel times**, click an area on the map to see travel times from it,
   and choose **To here** to see them to it instead. Right-click an area for
   more choices. The views are **Travel times (Baseline)**, **Travel times

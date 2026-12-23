@@ -174,8 +174,9 @@ the **opportunities**, $O_j$.
 
 - A Land use with **no value**, named after its Geography (for example
   "Grocery stores (OSM), each"), counts each Area or Point as 1.
-- On a Land use with a value, an Area or Point whose value is **missing**
-  counts as 0 opportunities.
+- On a Land use with a value, an Area or Point whose value is **missing** is
+  left out: it adds no opportunities. The Land uses page, the To picker and
+  the Measurement's row say how many were left out.
 - A value that isn't a number stops the Measurement with an error.
 
 ## Measurement methods
@@ -192,7 +193,7 @@ There are two families:
 
 - **Counts**: [within a travel-time cutoff](#within-a-travel-time-cutoff) and
   [decay](#decay). Higher is better.
-- **Minutes**: [travel time to the Nth closest](#travel-time-to-the-nth-closest).
+- **Minutes**: [time to reach](#time-to-reach).
   Lower is better.
 
 ### Within a travel-time cutoff
@@ -210,7 +211,7 @@ A trip of exactly $T$ minutes counts. Places that can't be reached add
 nothing, so an Area that can reach nothing has access 0. A Measurement can list several cutoffs,
 such as 15, 30 and 45 minutes; the form starts at 30.
 
-### Travel time to the Nth closest
+### Time to reach
 
 {/* analysis/access.py::run_access, method="travel_time" →
     traccess AccessComputer.cost_to_closest and _get_nth
@@ -226,10 +227,13 @@ $$
 A_i(N) = \min \left\{ t_{i(k)} \;:\; \sum_{m=1}^{k} O_{(m)} \ge N \right\}
 $$
 
-- With a Land use that counts each Area or Point as 1, this is the travel time
-  to the $N$th closest one.
 - With a Land use that has a value, it is the travel time until the running
-  total of that value reaches $N$, which can be the first place reached.
+  total of that value reaches $N$, which can be the first place reached. The
+  form asks for **Opportunities to reach**, and the Measurement reads "Jobs,
+  time to reach 1,000".
+- With a Land use that counts each Area or Point as 1, it is the travel time
+  to the $N$th closest one. The form asks for **Nth closest**, and the
+  Measurement reads "3rd closest".
 
 $N$ is a whole number; the form starts at 1. When fewer than $N$
 opportunities can be reached within the longest trip, the value is blank: see
@@ -531,7 +535,8 @@ From −1 to 1: above 0, the values are concentrated among higher-income people
 ## Unreachable places and missing data
 
 {/* core/equity.py (module docstring, _filled, group_average, zone_gaps);
-    core/analysis_dispatch.py::_write_supply_csv (missing value → 0);
+    core/analysis_dispatch.py::_write_supply_csv (missing value adds nothing);
+    core/land_uses.py::field_summaries (missing_count, #464);
     core/equity_results.py::_properties_frame and _indices (missing population
     → weight 0; missing income → left out); core/analysis_results.py
     (non-finite values sent as null) */}
@@ -544,8 +549,8 @@ What counts as missing depends on the measure:
 | A pair of places with no trip within the longest trip | Unreachable: not counted in counts, and not a candidate for the $N$th closest. |
 | An Area that can reach no opportunities (counts) | Access 0: no opportunities is a real count. It is included in averages as 0 and is fully below any transport disadvantage line. |
 | An Area that can't reach the $N$th opportunity (travel time) | Blank on the map and in downloads. Left out of averages, reported in the unreachable share, fully below any transport disadvantage line, and left out of the common indices. |
-| A missing value on the To land use | Counts as 0 opportunities. |
-| A missing value on a population | That Area doesn't count towards that population. |
+| A missing value on the To land use | Left out: it adds no opportunities. The app says how many were left out. |
+| A missing value on a population | Left out of that population's averages. The results page says how many. |
 | A missing income value | That Area is left out of the Palma ratio and concentration index. |
 | A ratio, percentage or index with nothing to divide by | Blank, shown as "–". |
 | A change where either side is blank | Blank. |

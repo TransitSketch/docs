@@ -12,7 +12,10 @@ answer it.
   Measurement starts from a Geography (its **From**).
 - A **Land use** is one number on each area or point of a Geography, such as
   "2021 population" or "Jobs". A Measurement counts a Land use at its far end
-  (its **To**). With no number, each area or point counts as 1.
+  (its **To**). A Land use with no number, such as "Grocery stores, each",
+  counts each area or point as 1. On a Land use with a number, an area or
+  point that has none is left out, and the Land uses page says how many:
+  "12 of 480 areas have no value and are left out."
 
 Land uses on the same Geography share its areas or points. A **Population** is
 a Land use that counts people on the From Geography. A Result uses Populations
